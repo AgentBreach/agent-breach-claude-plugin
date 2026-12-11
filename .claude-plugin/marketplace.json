@@ -10,8 +10,9 @@
     {
       "name": "agent-breach",
       "source": "./",
-      "description": "Plan security tests of running web apps and APIs, read evidence-backed findings and fix them from Claude Code.",
-      "category": "security"
+      "description": "Review code changes locally with absec, prove suspected issues against your running app or API, read evidence-backed findings and fix them from Claude Code.",
+      "category": "security",
+      "version": "0.2.0"
     }
   ]
 }

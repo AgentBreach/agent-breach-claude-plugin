@@ -1,13 +1,27 @@
 ---
 name: setup
-description: Connects Claude Code to Agent Breach by creating an API key, setting the AGENT_BREACH_API_KEY environment variable and verifying the Agent Breach MCP server with get_usage_limits. Use after installing the plugin, when an Agent Breach tool call fails with an authentication error or the server is missing, or when the user wants to switch API keys or workspaces.
+description: Sets up the Agent Breach plugin. Checks Node.js 20+ for the local absec code scanner, gives optional install hints for gitleaks, osv-scanner and opengrep, and connects the cloud server by creating an API key, setting the AGENT_BREACH_API_KEY environment variable and verifying the Agent Breach MCP server with get_usage_limits. Use after installing the plugin, when an Agent Breach or absec tool call fails or a server is missing, when absec reports an engine as not_assessed, or when the user wants to switch API keys or workspaces.
 ---
 
 # Set up Agent Breach
 
-The plugin connects to the Agent Breach MCP server at `https://api.agentbreach.com/api/v1/mcp` over HTTP. It authenticates with an Agent Breach API key read from the `AGENT_BREACH_API_KEY` environment variable. The key never goes in a file you commit.
+The plugin has two MCP servers:
 
-## Steps
+- **`absec`** (local): reviews code on this machine. Runs with `npx`, needs Node.js 20 or newer, and no account.
+- **`agent-breach`** (cloud): tests running apps and APIs at `https://api.agentbreach.com/api/v1/mcp`. It authenticates with an Agent Breach API key read from the `AGENT_BREACH_API_KEY` environment variable. The key never goes in a file you commit.
+
+## Part A: local code scanning (absec)
+
+1. Run `node --version`. If Node.js is missing or older than 20, tell the user absec needs Node.js 20 or newer (https://nodejs.org) and that the cloud tools still work without it.
+2. Check the server is up: call `list_rules` (`mcp__plugin_agent-breach_absec__list_rules`). If it fails, check `npx --version` and that the machine can reach the npm registry, then ask the user to restart Claude Code.
+3. Optional engines. absec reports any engine that is not installed as `not_assessed`. To cover more, the user can install (their choice; do not install without asking):
+   - secrets: `gitleaks` (`brew install gitleaks`, or https://github.com/gitleaks/gitleaks)
+   - dependencies: `osv-scanner` (`brew install osv-scanner`, or https://github.com/google/osv-scanner)
+   - SAST: `opengrep` (https://github.com/opengrep/opengrep)
+
+   Check with `gitleaks version`, `osv-scanner --version`, `opengrep --version`. Prefer the install hint absec returns when it differs.
+
+## Part B: Agent Breach cloud (running apps and APIs)
 
 1. **Check whether it already works.** Call `get_usage_limits` (tool `mcp__plugin_agent-breach_agent-breach__get_usage_limits`, no arguments).
    - If it returns usage and plan limits, tell the user the plugin is connected, summarize the remaining web-scan allowance in one line, and stop.
