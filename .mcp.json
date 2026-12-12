@@ -2,16 +2,15 @@
   "mcpServers": {
     "agent-breach": {
       "type": "http",
-      "url": "${AGENT_BREACH_MCP_URL:-https://api.agentbreach.com/api/v1/mcp}",
-      "headers": {
-        "Authorization": "Bearer ${AGENT_BREACH_API_KEY}",
-        "X-Org-Context": "${AGENT_BREACH_WORKSPACE:-personal}"
-      }
+      "url": "${AGENT_BREACH_MCP_URL:-https://api.agentbreach.com/api/v1/mcp}"
     },
     "absec": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "@agentbreach/absec-mcp@0.2.0"],
+      "args": [
+        "-y",
+        "@agentbreach/absec-mcp@0.2.0"
+      ],
       "env": {
         "ABSEC_WORKSPACE": "${CLAUDE_PROJECT_DIR}"
       }

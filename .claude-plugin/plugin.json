@@ -1,7 +1,7 @@
 {
   "name": "agent-breach",
   "displayName": "Agent Breach",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Agent Breach for Claude Code: review code changes locally with absec (secrets, dependencies, SAST, web-app rules), then prove suspected issues against your running web app or API with Agent Breach and fix them with a fix kit, a regression test and a retest link.",
   "author": {
     "name": "Agent Breach",

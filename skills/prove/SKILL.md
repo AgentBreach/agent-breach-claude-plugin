@@ -32,7 +32,7 @@ Call `plan_scan` (`mcp__plugin_agent-breach_agent-breach__plan_scan`) with `requ
 
 `plan_scan` starts nothing. Give the user `confirm_url` and say the test starts only when they open it and press **Start**. Never say a test started or found anything until `get_scan` / `get_scan_summary` show it.
 
-If the Agent Breach server is not connected (no API key), say so and point to the `setup` skill; the local scan still works without it.
+If the Agent Breach server is not connected (not signed in), say so and point to the `setup` skill; the local scan still works without it.
 
 ## 4. After the scan
 

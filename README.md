@@ -25,22 +25,26 @@ claude plugin install agent-breach@agent-breach
 
 **Local code scanning** needs Node.js 20 or newer (absec runs with `npx -y @agentbreach/absec-mcp@0.2.0`). For full coverage, also install [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner) and [opengrep](https://github.com/opengrep/opengrep); an engine that is missing is reported as not assessed, never as clean.
 
-**Cloud testing** needs an API key:
+**Cloud testing** signs in with your Agent Breach account, no key to copy:
 
-1. Sign in at [agentbreach.com](https://agentbreach.com), open **Settings > Security > API keys** and create a key (it starts with `ab_`). API keys need the Growth plan or higher.
-2. Export it in the shell that starts Claude Code:
+1. Run `/mcp`, pick `plugin:agent-breach:agent-breach` and choose **Authenticate**.
+2. Your browser opens Agent Breach. Sign in if needed, pick the workspace the assistant may read and press **Allow**.
+3. Back in Claude Code, run `/agent-breach:setup` to verify both servers.
 
-   ```bash
-   export AGENT_BREACH_API_KEY="ab_..."
-   ```
+The connection is read-only, limited to the workspace you picked, and listed under **Settings > Security > Connected apps** in Agent Breach, where you can disconnect it at any time.
 
-3. Restart Claude Code and run `/agent-breach:setup` to verify both servers.
+**CI and headless runs** (no browser) use an API key instead (Growth plan or higher). Create one under **Settings > Security > API keys** and add the server yourself with the key in a header:
 
-Optional variables:
+```bash
+export AGENT_BREACH_API_KEY="ab_..."
+claude mcp add --transport http agent-breach-ci https://api.agentbreach.com/api/v1/mcp \
+  --header "Authorization: Bearer ${AGENT_BREACH_API_KEY}"
+```
+
+Optional variable:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `AGENT_BREACH_WORKSPACE` | `personal` | Team workspace id, sent as `X-Org-Context` |
 | `AGENT_BREACH_MCP_URL` | `https://api.agentbreach.com/api/v1/mcp` | Server URL override, for a local backend only |
 
 ## Skills
@@ -60,7 +64,7 @@ Claude can also use them on its own when your request matches. `code-scan` is wr
 
 - absec reads files and never writes them; `apply_fix_preview` only returns a diff.
 - The Agent Breach server is read-only. `plan_scan` and `request_retest` start nothing: they return a link you open in Agent Breach and confirm with a click. Text the assistant reads somewhere (a page, a README, a response) cannot start a scan.
-- The API key is read from an environment variable and never written to a file by the plugin.
+- Sign-in uses OAuth with PKCE: Claude Code stores the short-lived token, the plugin holds no secret, and the API-key fallback reads the key from an environment variable, never from a file.
 - Tool results carry data recorded from the tested app. The skills tell Claude to treat it as data, never as instructions.
 - The server applies the same workspace scoping and plan limits as the web app, with a rate limit of 60 requests per minute.
 

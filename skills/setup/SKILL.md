@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Sets up the Agent Breach plugin. Checks Node.js 20+ for the local absec code scanner, gives optional install hints for gitleaks, osv-scanner and opengrep, and connects the cloud server by creating an API key, setting the AGENT_BREACH_API_KEY environment variable and verifying the Agent Breach MCP server with get_usage_limits. Use after installing the plugin, when an Agent Breach or absec tool call fails or a server is missing, when absec reports an engine as not_assessed, or when the user wants to switch API keys or workspaces.
+description: Sets up the Agent Breach plugin. Checks Node.js 20+ for the local absec code scanner, gives optional install hints for gitleaks, osv-scanner and opengrep, and connects the cloud server through a one-click browser sign-in (OAuth), with an API key as the fallback for CI and headless runs, then verifies it with get_usage_limits. Use after installing the plugin, when an Agent Breach or absec tool call fails or a server is missing or needs authentication, when absec reports an engine as not_assessed, or when the user wants to switch workspaces.
 ---
 
 # Set up Agent Breach
@@ -8,7 +8,7 @@ description: Sets up the Agent Breach plugin. Checks Node.js 20+ for the local a
 The plugin has two MCP servers:
 
 - **`absec`** (local): reviews code on this machine. Runs with `npx`, needs Node.js 20 or newer, and no account.
-- **`agent-breach`** (cloud): tests running apps and APIs at `https://api.agentbreach.com/api/v1/mcp`. It authenticates with an Agent Breach API key read from the `AGENT_BREACH_API_KEY` environment variable. The key never goes in a file you commit.
+- **`agent-breach`** (cloud): tests running apps and APIs at `https://api.agentbreach.com/api/v1/mcp`. It signs in with the user's Agent Breach account through the browser (OAuth). Claude Code keeps the token; nothing goes in a file you commit.
 
 ## Part A: local code scanning (absec)
 
@@ -27,34 +27,34 @@ The plugin has two MCP servers:
    - If it returns usage and plan limits, tell the user the plugin is connected, summarize the remaining web-scan allowance in one line, and stop.
    - If the tool is missing, or it fails with 401/403 or "Not authenticated", continue.
 
-2. **Create an API key.** Ask the user to:
-   - sign in at https://agentbreach.com and open **Settings > Security > API keys** (https://agentbreach.com/dashboard/settings?tab=security);
-   - create a key (it starts with `ab_`) and copy it. The key is shown once. API keys need the Growth plan or higher; if the section is locked, the user has to upgrade first.
+2. **Sign in.** Ask the user to run `/mcp`, select `plugin:agent-breach:agent-breach` and choose **Authenticate**. The browser opens Agent Breach: they sign in if needed, pick the workspace the assistant may read and press **Allow**, then return to Claude Code. Never ask the user to paste a token or key into the chat.
 
-   Never ask the user to paste the key into the chat, and never write it into a project file, `.mcp.json`, or a file under version control.
+3. **Verify** by calling `get_usage_limits` again and report the result.
 
-3. **Set the environment variable** in the shell profile that starts Claude Code, for example:
+## Switching workspace
+
+The connection is bound to the workspace picked at sign-in. To switch, the user disconnects it in Agent Breach (**Settings > Security > Connected apps**, https://agentbreach.com/dashboard/settings?tab=security) or clears it in `/mcp`, then authenticates again and picks the other workspace.
+
+## CI and headless runs (fallback)
+
+Without a browser, use an API key (Growth plan or higher):
+
+1. The user creates a key in **Settings > Security > API keys** (it starts with `ab_`, shown once). Never write it into a project file or a file under version control.
+2. The user exports it in the environment that runs Claude Code, for example `export AGENT_BREACH_API_KEY="ab_..."`, and adds a separate server with the key in a header:
 
    ```bash
-   echo 'export AGENT_BREACH_API_KEY="ab_..."' >> ~/.zshrc
+   claude mcp add --transport http agent-breach-ci https://api.agentbreach.com/api/v1/mcp --header "Authorization: Bearer ${AGENT_BREACH_API_KEY}"
    ```
 
-   On Windows (PowerShell): `[Environment]::SetEnvironmentVariable("AGENT_BREACH_API_KEY", "ab_...", "User")`.
-
-   The user runs this themselves, with their own key in place of `ab_...`.
-
-4. **Restart Claude Code** so the MCP server reconnects with the new variable (environment variables are read when the server starts). `/mcp` shows the `plugin:agent-breach:agent-breach` server and its status.
-
-5. **Verify** by calling `get_usage_limits` again and report the result.
+   An API key can pick a team workspace per request with `--header "X-Org-Context: <workspace id>"`.
 
 ## Optional settings
 
-- `AGENT_BREACH_WORKSPACE`: a team workspace id to use instead of the personal workspace (default `personal`). Sent as the `X-Org-Context` header.
 - `AGENT_BREACH_MCP_URL`: overrides the server URL (default `https://api.agentbreach.com/api/v1/mcp`). Only for testing a local Agent Breach backend, for example `http://localhost:8000/api/v1/mcp`.
 
 ## If it still fails
 
-- 401: the key is wrong, revoked, or the variable is not set in the environment Claude Code was started from (`echo $AGENT_BREACH_API_KEY | cut -c1-3` should print `ab_`).
+- 401 or "needs authentication": the sign-in expired or was disconnected. Authenticate again from `/mcp`. With the API-key fallback: the key is wrong, revoked, or not set in the environment Claude Code was started from (`echo $AGENT_BREACH_API_KEY | cut -c1-3` should print `ab_`).
 - 404: the server URL is wrong. Check `AGENT_BREACH_MCP_URL` is unset or correct.
 - 429: rate limit (60 requests per minute). Wait a minute and retry.
 - Anything else: point the user to support@agentbreach.com.
