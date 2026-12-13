@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agent-breach": {
+      "type": "http",
+      "url": "https://api.agentbreach.com/api/v1/mcp"
+    }
+  }
+}
