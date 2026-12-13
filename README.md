@@ -23,7 +23,7 @@ claude plugin install agent-breach@agent-breach
 
 ## Set up
 
-**Local code scanning** needs Node.js 20 or newer (absec runs with `npx -y @agentbreach/absec-mcp@0.2.0`). For full coverage, also install [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner) and [opengrep](https://github.com/opengrep/opengrep); an engine that is missing is reported as not assessed, never as clean.
+**Local code scanning** needs Node.js 20 or newer (absec runs with `npx -y @agentbreach/absec-mcp@0.2.1`). For full coverage, also install [gitleaks](https://github.com/gitleaks/gitleaks), [osv-scanner](https://github.com/google/osv-scanner) and [opengrep](https://github.com/opengrep/opengrep); an engine that is missing is reported as not assessed, never as clean.
 
 **Cloud testing** signs in with your Agent Breach account, no key to copy:
 
