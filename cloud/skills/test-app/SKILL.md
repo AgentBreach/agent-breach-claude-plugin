@@ -1,6 +1,6 @@
 ---
 name: test-app
-description: Plans an Agent Breach security test of a running web app or API (a local tunnel, preview, staging or production URL) with plan_scan and gives the user the link to confirm it. Use when the user asks to test, check or scan their app or API for security issues, or to test a preview deployment. After changes to routes, API handlers, authentication or authorization code, you may suggest it once; never run it on your own.
+description: Plans an Agent Breach security test of a running web app or API (a preview, staging or production address) with plan_scan and gives the user the link to confirm it. Use when the user asks to test, check or scan their app or API for security issues, or to test a preview deployment. After changes to routes, API handlers, authentication or authorization code, you may suggest it once; never run it on your own.
 argument-hint: "<app or API URL> [what to focus on]"
 ---
 
@@ -11,14 +11,14 @@ Agent Breach tests running web apps and APIs over HTTP (dynamic testing). It doe
 ## Before planning
 
 1. **Authorization.** Only plan a test of an app or API the user owns or is authorized to test. If the user names a third-party site, or it is unclear who controls the URL, ask before going further. Do not plan tests of sites the user does not control.
-2. **A reachable URL.** The target must be reachable from the internet (a deployed preview, staging or production URL). `localhost` is not reachable; suggest a preview deployment or a tunnel the user controls.
+2. **A reachable URL.** The target must be reachable from the internet (a deployed preview, staging or production URL). An address that only works on the user's own machine is not reachable; suggest a preview deployment.
 3. **Optional: check existing targets.** `list_targets` (or `find_target` with a name or URL fragment) shows whether the app is already registered, and `list_scans` / `find_scan` show recent results that may already answer the question.
 
 ## Plan the test
 
 Call `plan_scan` (`mcp__plugin_agent-breach_agent-breach__plan_scan`) with one argument:
 
-- `request`: a plain description with the URL and any focus, for example `"test my preview at https://pr-12.example.dev, focus on login and the /api/orders endpoints"`.
+- `request`: a plain description with the URL and any focus, for example `"test my preview deployment, focus on login and the orders endpoints"`, with the app's address included.
 
 `plan_scan` starts nothing. It returns:
 

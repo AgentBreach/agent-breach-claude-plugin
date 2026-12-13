@@ -12,7 +12,7 @@
       "source": "./",
       "description": "Review code changes locally with absec, prove suspected issues against your running app or API, read evidence-backed findings and fix them from Claude Code.",
       "category": "security",
-      "version": "0.3.1"
+      "version": "0.3.2"
     }
   ]
 }

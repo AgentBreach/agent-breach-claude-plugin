@@ -1,11 +1,10 @@
 {
   "name": "agent-breach",
   "displayName": "Agent Breach",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Agent Breach for Claude: plan a security test of your running web app or API, read findings with their recorded proof, and fix them with a fix kit, a regression test and a retest link.",
   "author": {
     "name": "Agent Breach",
-    "email": "support@agentbreach.com",
     "url": "https://agentbreach.com"
   },
   "homepage": "https://agentbreach.com",
@@ -22,6 +21,5 @@
   "documentationUrl": "https://agentbreach.com/en/docs",
   "supportUrl": "https://agentbreach.com/en/support",
   "privacyPolicyUrl": "https://agentbreach.com/en/privacy-policy",
-  "termsOfServiceUrl": "https://agentbreach.com/en/terms",
-  "mcpServers": "./.mcp.json"
+  "termsOfServiceUrl": "https://agentbreach.com/en/terms"
 }
